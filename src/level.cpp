@@ -1389,6 +1389,14 @@ void Level::update()
                 _currentLevelStage = PHONE_CONFRONTATION_STAGE;
             }
 
+            if (u.hasChosenOption(I_22_B))
+            {
+                u.pushEntityDialogue(I_22_B_1, { I_22_B_1_A, I_22_B_1_B, AC_2_C });
+                // Prenet it has started to not start phone dialogue
+                _phoneStageData.hasStarted = true;
+                _currentLevelStage = PHONE_CONFRONTATION_STAGE;
+            }
+
             break;
         }
 
@@ -1403,6 +1411,9 @@ void Level::update()
                     Entity& hugoPhone = addEntity("hugoPhone", {100.f, 100.f});
                     s_hugoCellphoneEntityId = hugoPhone.id;
                 }
+
+                Entity& hugo = getEntityById(s_hugoEntityId);
+                getComponentFromEntity<AttackingComponent>(hugo)->canBeAttacked = true;
 
                 _phoneStageData.hasStarted = true;
             }
@@ -1480,6 +1491,11 @@ void Level::update()
             if (u.hasDialogueFinihsed(IC_8_A_1) || u.hasDialogueFinihsed(IC_8_B_1))
             {
                 u.pushEntityDialogue(IC_9, { IC_9_A, IC_9_B });
+            }
+
+            if (u.hasChosenOption(IC_9_A) || u.hasChosenOption(IC_15_I))
+            {
+                u.pushEntityDialogue(AC_2, { AC_2_A_SMASH, AC_2_B_SMASH, AC_2_C });
             }
 
             if (u.hasChosenOption(IC_9_B))
@@ -1576,7 +1592,7 @@ void Level::update()
                 s_combatSystem.mainCharacterAttackWithWeaponInHand(&player, playerA, playerM, playerTransform, playerS, playerC);
             }
 
-            if (u.hasChosenOption(AC_2_A) || u.hasChosenOption(AC_2_B))
+            if (u.hasChosenOption(AC_2_A) || u.hasChosenOption(AC_2_B) || u.hasDialogueFinihsed(I_22_B_1_A) || u.hasDialogueFinihsed(I_22_B_1_B))
             {
                 u.pushEntityDialogue(AC_3);
             }
@@ -1602,13 +1618,16 @@ void Level::update()
                 u.pushEntityDialogue(AC_7, {AC_7_A, AC_7_B });
             }
 
-            if (u.didChooseDialogueOptionThisFrame(AC_7_A))
+            if (u.didChooseDialogueOptionThisFrame(IC_19_I) || u.didChooseDialogueOptionThisFrame(AC_2_C) || u.didChooseDialogueOptionThisFrame(AC_7_A))
             {
                 player.entityState = IDLE_STATE;
                 u.popTensionBar();
 
                 playerA->weaponInHand = ROSTOV_WEAPON_PISTOL_TYPE;
                 s_combatSystem.mainCharacterAttackWithWeaponInHand(&player, playerA, playerM, playerTransform, playerS, playerC);
+
+                u.delayNextDialogueFor(3.f);
+                u.pushEntityDialogue(AC_KILL_1);
             }
             else if (u.hasChosenOption(AC_7_B))
             {
@@ -1623,6 +1642,11 @@ void Level::update()
             if (u.hasDialogueFinihsed(AC_8))
             {
                 u.pushEntityDialogue(AC_9);
+            }
+
+            if (u.hasDialogueFinihsed(AC_KILL_1))
+            {
+                u.pushEntityDialogue(AC_KILL_2);
             }
 
             break;

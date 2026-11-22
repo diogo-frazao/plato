@@ -221,6 +221,10 @@ TextDTO getTextInfo(TextType textType)
 		case I_22: return { "[laugh]AHhaahah,[laugh] on't you wan-to know 'who's behind this'? [blue]This-is ur. chance[blue]", HUGO_DIALOGUE };
 			case I_22_A: return { "Pick up the call now", CHOICE_DIALOGUE };
 			case I_22_B: return { "Don't you dare", CHOICE_DIALOGUE, 10, HIGH_TENSION };
+			case I_22_B_1: return { "Oops, looks like you lost it, [laugh]AHhaahahAhHA[laugh]", HUGO_DIALOGUE, 20 };
+				case I_22_B_1_A: return { "I know you were going to snitch", CHOICE_DIALOGUE };
+				case I_22_B_1_B: return { "This is your last warning, who is the boss?", CHOICE_DIALOGUE, 10, HIGH_TENSION };
+				// Option C is AC_2_C
 	}
 
 	// Hugo interrogation - phone call with big diesel
@@ -272,6 +276,8 @@ TextDTO getTextInfo(TextType textType)
 			case AC_2_A: return { "What was that at the end", CHOICE_DIALOGUE, 10 };
 			case AC_2_B: return { "I know that's some kind of code", CHOICE_DIALOGUE, 20, HIGH_TENSION };
 			case AC_2_C: return { "I'm done with you < SHOOT HIM >", CHOICE_DIALOGUE, 35, FATAL_TENSION };
+			case AC_2_A_SMASH: return { "Where are they?", CHOICE_DIALOGUE, 10 };
+			case AC_2_B_SMASH: return { "I know you were about to snitch", CHOICE_DIALOGUE, 10, HIGH_TENSION };
 		case AC_3: return { "[laugh]AhAHHAHhaAH[laugh], [redshake]FUCK.[redshake] [redshake]YOU.[redshake]", HUGO_DIALOGUE };
 		case AC_4: return { "Let's just let him go [rostov]ROSTOV[rostov], he's not worth it", DARWIN_DIALOGUE };
 		case AC_5: return { "I'll drop him somewhere and call OLENA to take care of the mess.", DARWIN_DIALOGUE };
@@ -281,8 +287,8 @@ TextDTO getTextInfo(TextType textType)
 			case AC_7_B: return { "I'd rather see you suffer without your brother < Spare him >", CHOICE_DIALOGUE, 20, HIGH_TENSION };
 		case AC_8: return { "Thank you son, you made the right choice. [pink]I know I can always count on you[pink]", DARWIN_DIALOGUE };
 		case AC_9: return { "I'll call OLENA and [pink]everything will be taken care of[pink]", DARWIN_DIALOGUE };
-		case AC_KILL_1: return { "GOD DAMMIT [rostov]ROSTOV![rostov] [wait][wait][red]I can’t believe this...[red]" };
-		case AC_KILL_2: return { "Please leave, I'll get this sorted" };
+		case AC_KILL_1: return { "GOD DAMMIT [rostov]ROSTOV![rostov] [wait][wait][red]I can’t believe this...[red]", DARWIN_DIALOGUE };
+		case AC_KILL_2: return { "Please leave I don't want to talk... I'll call OLENA get this sorted", DARWIN_DIALOGUE };
 	}
 
 	// Hugo confrontation after oskar is killed

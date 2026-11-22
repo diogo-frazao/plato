@@ -167,6 +167,9 @@ enum TextType
 	I_22,
 	I_22_A,
 	I_22_B,
+	I_22_B_1,
+	I_22_B_1_A,
+	I_22_B_1_B,
 	// Interrogation phone call
 	IC_1,
 	IC_2,
@@ -212,6 +215,8 @@ enum TextType
 	AC_2_A,
 	AC_2_B,
 	AC_2_C,
+	AC_2_A_SMASH,
+	AC_2_B_SMASH,
 	AC_3,
 	AC_4,
 	AC_5,
