@@ -60,3 +60,4 @@ inline bool s_debugGridEnabled = false;
 
 //Gameplay related
 inline int8_t s_playerTension = 0;
+inline uint8_t k_maxPlayerTension = 100;

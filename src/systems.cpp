@@ -2077,6 +2077,8 @@ enum DialgueSpriteType
 	DIALOGUE_OPTION_BORDER_SPRITE,
 	DIALOGUE_OPTION_HOVERED_BORDER_SPRITE,
 	DIALOGUE_TENSION_FADE_SPRITE,
+	DIALOGUE_ROSTOV_FACE_SPRITE,
+	DIALOGUE_UNKNOWN_FACE_SPRITE,
 	DIALOGUE_SPRITE_COUNT
 };
 
@@ -2087,7 +2089,9 @@ DialogueBoxSprite k_dialogueSpeechSprites[DIALOGUE_SPRITE_COUNT] = {
 	{FONT_ATLAS, {1, 1},  {5, 3}},	// Dialogue finished indicator
 	{FONT_ATLAS, {1, 7},  {4, 22}},	// Dialogue option border
 	{FONT_ATLAS, {1, 39}, {5, 22}},	// Dialogue option hovered border,
-	{FONT_ATLAS, {146, 1}, {15, 5}}	// Dialogue tension border,
+	{FONT_ATLAS, {146, 1}, {15, 5}},// Dialogue tension border,
+	{FONT_ATLAS, {218, 3}, {12, 11}}, // Rostov face
+	{FONT_ATLAS, {234, 3}, {10, 11}} // Unknown face
 };
 
 // Things I noticed about the font:
@@ -2132,6 +2136,12 @@ Vec2 k_dialogueHoveredBorderSize = { k_dialogueSpeechSprites[DIALOGUE_OPTION_HOV
 
 Vec2 k_tensionFadeSize = { k_dialogueSpeechSprites[DIALOGUE_TENSION_FADE_SPRITE].spriteSize.x / k_UIToGameCanvasScale,
 									  k_dialogueSpeechSprites[DIALOGUE_TENSION_FADE_SPRITE].spriteSize.y / k_UIToGameCanvasScale };
+
+Vec2 k_rostovFaceSpriteSize = { k_dialogueSpeechSprites[DIALOGUE_ROSTOV_FACE_SPRITE].spriteSize.x / k_UIToGameCanvasScale,
+								k_dialogueSpeechSprites[DIALOGUE_ROSTOV_FACE_SPRITE].spriteSize.y / k_UIToGameCanvasScale };
+
+Vec2 k_unknownFaceSpriteSize = { k_dialogueSpeechSprites[DIALOGUE_UNKNOWN_FACE_SPRITE].spriteSize.x / k_UIToGameCanvasScale,
+								k_dialogueSpeechSprites[DIALOGUE_UNKNOWN_FACE_SPRITE].spriteSize.y / k_UIToGameCanvasScale };
 
 void UISystem::start()
 {
@@ -2747,8 +2757,9 @@ void UISystem::update()
 
 	// Tension bar logic
 	{
-		s_playerTension = max(s_playerTension, 0);
-		_currentTensionSpriteXSize = lerp(_currentTensionSpriteXSize, s_playerTension, 0.2f);
+		s_playerTension = min(s_playerTension, 100);
+		// * 0.5 since rostov's tension only takes half the bar and the enemy takes up the other half
+		_currentTensionSpriteXSize = lerp(_currentTensionSpriteXSize, s_playerTension * 0.5f, 0.2f);
 	}
 
 #ifndef RELEASE_BUILD
@@ -2881,7 +2892,7 @@ void UISystem::render(RenderingSystem* renderingSystem)
 			dest.w = k_tensionFadeSize.x;
 
 			SDL_Texture* atlas = renderingSystem->loadAtlas(fadeSprite.atlasType);
-			SDL_SetTextureColorMod(atlas, 98, 85, 101);
+			//SDL_SetTextureColorMod(atlas, 98, 85, 101);
 			SDL_SetTextureAlphaMod(atlas, 255);
 
 			SDL_RenderTexture(s_renderer, atlas, &src, &dest);
@@ -2891,17 +2902,17 @@ void UISystem::render(RenderingSystem* renderingSystem)
 		}
 	}
 
-	// Draw tension inside bar
+	// Draw rostov tension inside bar
 	if (_isTensionBarVisible)
 	{
-		// Reuse the same texture since it's a white 1x1 pixel
+		// Tension bar - Reuse the same texture since it's a white 1x1 pixel
 		DialogueBoxSprite& baseSprite = k_dialogueSpeechSprites[DIALOGUE_BASE_SPRITE];
 		src.x = baseSprite.atlasOffset.x;
 		src.y = baseSprite.atlasOffset.y;
 		src.w = baseSprite.spriteSize.x;
 		src.h = baseSprite.spriteSize.y;
 
-		dest.x = (k_baseGameWidth * 0.5f) - (_currentTensionSpriteXSize * 0.5f);
+		dest.x = (k_baseGameWidth * 0.5f) - (tensionBarXSize * 0.5f) - (k_tensionFadeSize.x);
 		dest.w = _currentTensionSpriteXSize;
 
 		SDL_Texture* atlas = renderingSystem->loadAtlas(baseSprite.atlasType);
@@ -2909,8 +2920,26 @@ void UISystem::render(RenderingSystem* renderingSystem)
 
 		// current * maxOpacity / maxTensionSize. Make sure doesn't go below min allowed opacity
 		float minOpacity = 150.f;
-		float opacity = min(minOpacity + _currentTensionSpriteXSize, 255.f);
+		float opacity = mapRange(s_playerTension, 0.f, k_maxPlayerTension, 150.f, 255.f);
 		SDL_SetTextureAlphaMod(atlas, opacity);
+
+		SDL_RenderTexture(s_renderer, atlas, &src, &dest);
+
+		// Rostov face
+		DialogueBoxSprite& rostovFace = k_dialogueSpeechSprites[DIALOGUE_ROSTOV_FACE_SPRITE];
+		src.x = rostovFace.atlasOffset.x;
+		src.y = rostovFace.atlasOffset.y;
+		src.w = rostovFace.spriteSize.x;
+		src.h = rostovFace.spriteSize.y;
+
+		// Draw face where the end of the tension is
+		dest.x = dest.x + dest.w - 4;
+		dest.y = dest.y - 1;
+		dest.w = k_rostovFaceSpriteSize.x;
+		dest.h = k_rostovFaceSpriteSize.y;
+
+		SDL_SetTextureColorMod(atlas, 255, 255, 255);
+		SDL_SetTextureAlphaMod(atlas, 255);
 
 		SDL_RenderTexture(s_renderer, atlas, &src, &dest);
 	}

@@ -358,6 +358,11 @@ inline uint64_t min(uint64_t value, uint64_t max)
 	return value;
 }
 
+inline float mapRange(float value, float inputMin, float inputMax, float outMin, float outMax)
+{
+	return outMin + (value - inputMin) * (outMax - outMin) / (inputMax - inputMin);
+}
+
 inline float lerp(float a, float b, float time)
 {
 	return a + (b - a) * time;

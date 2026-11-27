@@ -2546,8 +2546,15 @@ void Level::render(float renderAlpha)
     s_renderingSystem.renderCrosshair(renderAlpha);
 }
 
-void iterateOnLastPlacedEntity()
+void debugFunction()
 {
+    if (s_playerTension >= k_maxPlayerTension)
+    {
+        s_playerTension = 0;
+        return;
+    }
+
+    s_playerTension += 10;
 }
 
 void Level::imguiRender()
@@ -2848,7 +2855,7 @@ void Level::imguiRender()
 
             if (ImGui::Button("Debug"))
             {
-                iterateOnLastPlacedEntity();
+                debugFunction();
             }
 
             ImGui::BeginChild("##tree", ImVec2(300, 0), ImGuiChildFlags_ResizeX | ImGuiChildFlags_Borders | ImGuiChildFlags_NavFlattened);
