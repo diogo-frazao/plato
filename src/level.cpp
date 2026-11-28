@@ -614,7 +614,7 @@ void Level::update()
                 float k_timeToShowCellphoneFirstTime = 1.f;
                 if (s_multiPurpuseTimer >= k_timeToShowCellphoneFirstTime)
                 {
-                    s_uiSystem.receivePhoneCallAndPushDialogueOnAnswer(MARKETING_PHONE_1);
+                    s_uiSystem.receivePhoneCallAndPushDialogueOnAnswer(UISystem::DIALOGUE_UNKNOWN_FACE_SPRITE, MARKETING_PHONE_1);
                     invalidateTimer(s_multiPurpuseTimer);
                 }
             }
@@ -752,7 +752,7 @@ void Level::update()
 
                 if (s_multiPurpuseTimer >= 5.f)
                 {
-                    s_uiSystem.receivePhoneCallAndPushDialogueOnAnswer(ONE_DAD_PHONE_1, { ONE_DAD_PHONE_1_I });
+                    s_uiSystem.receivePhoneCallAndPushDialogueOnAnswer(UISystem::DIALOGUE_UNKNOWN_FACE_SPRITE, ONE_DAD_PHONE_1, { ONE_DAD_PHONE_1_I });
                     invalidateTimer(s_multiPurpuseTimer);
                 }
             }
@@ -880,7 +880,7 @@ void Level::update()
             if (_confrontStageData.canEnterCutscene && (playerTransform->position.x >= (oskarPosition - distanceToOskarToStartCutscene)))
             {
                 player.entityState = ON_CUTSCENE_STATE;
-                u.pushTensionBar();
+                u.pushTensionBar(UISystem::DIALOGUE_OSKAR_FACE_SPRITE);
                 _confrontStageData.canEnterCutscene = false;
                 _confrontStageData.canAutoMove = true;
             }
@@ -1088,7 +1088,7 @@ void Level::update()
 
                 // Player enters cutscene state
                 player.entityState = ON_CUTSCENE_STATE;
-                u.pushTensionBar();
+                u.pushTensionBar(UISystem::DIALOGUE_HUGO_FACE_SPRITE);
             }
 
             if (u.hasDialogueFinishedInterrupting(C_SHOOT_2))
@@ -1198,7 +1198,7 @@ void Level::update()
                 s_renderingSystem._inFrontOfEverythingColor.a = lerp(s_renderingSystem._inFrontOfEverythingColor.a, 0, 0.1f);
                 if (s_renderingSystem._inFrontOfEverythingColor.a < 50)
                 {
-                    u.pushTensionBar();
+                    u.pushTensionBar(UISystem::DIALOGUE_HUGO_FACE_SPRITE);
                 }
             }
 
@@ -1759,7 +1759,7 @@ void Level::update()
                 bool isCloseToPretendKillHugo = abs(playerTransform->position.x - hugoT->position.x) < 40.f;
                 if (wasAttackKeyPressedThisFrame() && willHugoDieOnNextHit && isCloseToPretendKillHugo)
                 {
-                    u.pushTensionBar();
+                    //u.pushTensionBar();
                     player.entityState = ON_CUTSCENE_STATE;
                     u.pushEntityDialogue(D_7);
                     _oldGangsterConfrontationStageData.hasDarwinAskedToNotKillHugo = true;
@@ -2436,7 +2436,7 @@ void Level::update()
             s_uiSystem.pushCellphoneDialogue(MARKETING_PHONE_1);
             _currentLevelStage = MARKETING_PHONE_STAGE;
             //startTimer(s_multiPurpuseTimer);
-            s_playerTension = 0;
+            u._playerTension = 0;
         }
 
         // Recreate current dialogue
@@ -2507,7 +2507,7 @@ void Level::update()
             //playerS->flipX = true;
 
             playerA->weaponInHand = ROSTOV_WEAPON_PISTOL_TYPE;
-            u.pushTensionBar();
+            u.pushTensionBar(UISystem::DIALOGUE_HUGO_FACE_SPRITE);
             player.entityState = ON_CUTSCENE_STATE;
 
             u.pushEntityDialogue(AC_5);
@@ -2548,13 +2548,13 @@ void Level::render(float renderAlpha)
 
 void debugFunction()
 {
-    if (s_playerTension >= k_maxPlayerTension)
+    if (s_uiSystem._playerTension >= k_maxTension)
     {
-        s_playerTension = 0;
+        s_uiSystem._playerTension = 0;
         return;
     }
 
-    s_playerTension += 10;
+    s_uiSystem._playerTension += 10;
 }
 
 void Level::imguiRender()
@@ -2668,13 +2668,13 @@ void Level::imguiRender()
                 _currentLevelStage = MARKETING_PHONE_STAGE;
                 s_uiSystem.pushCellphoneDialogue(MARKETING_PHONE_1);
                 s_uiSystem._cellphone.state = s_uiSystem.CELLPHONE_TALKING;
-                s_playerTension = 0;
+                s_uiSystem._playerTension = 0;
                 break;
             case FIRST_DAD_PHONE_STAGE:
                 _currentLevelStage = FIRST_DAD_PHONE_STAGE;
                 s_uiSystem.pushCellphoneDialogue(ONE_DAD_PHONE_1, { ONE_DAD_PHONE_1_I });
                 s_uiSystem._cellphone.state = s_uiSystem.CELLPHONE_TALKING;
-                s_playerTension = 80;
+                s_uiSystem._playerTension = 80;
                 break;
             case GANGSTER_CONFRONTATION_STAGE:
             {
@@ -2749,7 +2749,7 @@ void Level::imguiRender()
                 _currentLevelStage = PHONE_CONFRONTATION_STAGE;
 
                 s_uiSystem._cellphone.state = s_uiSystem.CELLPHONE_NOT_VISIBLE_STATE;
-                s_uiSystem.pushTensionBar();
+                s_uiSystem.pushTensionBar(UISystem::DIALOGUE_UNKNOWN_FACE_SPRITE);
 
                 Entity& player = getEntityById(k_playerEntityId);
                 player.entityState = ON_CUTSCENE_STATE;

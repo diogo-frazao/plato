@@ -59,5 +59,4 @@ inline bool s_debugUICollidersEnabled = false;
 inline bool s_debugGridEnabled = false;
 
 //Gameplay related
-inline int8_t s_playerTension = 0;
-inline uint8_t k_maxPlayerTension = 100;
+constexpr uint8_t k_maxTension = 100;

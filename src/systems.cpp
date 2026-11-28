@@ -2068,21 +2068,7 @@ struct DialogueBoxSprite
 	IVec2 spriteSize{ 0, 0 };
 };
 
-enum DialgueSpriteType
-{
-	DIALOGUE_BASE_SPRITE,
-	DIALOGUE_INDICATOR_SPRITE,
-	DIALOGUE_INDICATOR_OUTLINE_SPRITE,
-	DIALOGUE_FINISHED_INDICATOR_SPRITE,
-	DIALOGUE_OPTION_BORDER_SPRITE,
-	DIALOGUE_OPTION_HOVERED_BORDER_SPRITE,
-	DIALOGUE_TENSION_FADE_SPRITE,
-	DIALOGUE_ROSTOV_FACE_SPRITE,
-	DIALOGUE_UNKNOWN_FACE_SPRITE,
-	DIALOGUE_SPRITE_COUNT
-};
-
-DialogueBoxSprite k_dialogueSpeechSprites[DIALOGUE_SPRITE_COUNT] = {
+DialogueBoxSprite k_dialogueSpeechSprites[UISystem::DIALOGUE_SPRITE_COUNT] = {
 	{FONT_ATLAS, {1, 32}, {1,1}},   // Base sprite
 	{FONT_ATLAS, {79, 1}, {10,8}},  // Dialogue indicator
 	{FONT_ATLAS, {93, 1}, {10,8}},  // Dialogue indicator outline
@@ -2091,7 +2077,10 @@ DialogueBoxSprite k_dialogueSpeechSprites[DIALOGUE_SPRITE_COUNT] = {
 	{FONT_ATLAS, {1, 39}, {5, 22}},	// Dialogue option hovered border,
 	{FONT_ATLAS, {146, 1}, {15, 5}},// Dialogue tension border,
 	{FONT_ATLAS, {218, 3}, {12, 11}}, // Rostov face
-	{FONT_ATLAS, {234, 3}, {10, 11}} // Unknown face
+	{FONT_ATLAS, {234, 3}, {10, 11}}, // Unknown face
+	{FONT_ATLAS, {248, 3}, {10, 11}}, // Pa face
+	{FONT_ATLAS, {262, 3}, {12, 11}}, // Oskar face
+	{FONT_ATLAS, {278, 2}, {11, 14}} // Hugo face
 };
 
 // Things I noticed about the font:
@@ -2124,24 +2113,21 @@ uint8_t k_pixelsBetweenNewLine = 5;
 // UI related sizes
 Vec2 k_characterSize = { k_characterSizeOnAtlas.x / k_UIToGameCanvasScale,
 						 k_characterSizeOnAtlas.y / k_UIToGameCanvasScale };
-Vec2 k_speechIndicatorSize = { k_dialogueSpeechSprites[DIALOGUE_INDICATOR_SPRITE].spriteSize.x / k_UIToGameCanvasScale,
-							   k_dialogueSpeechSprites[DIALOGUE_INDICATOR_SPRITE].spriteSize.y / k_UIToGameCanvasScale };
-Vec2 k_dialogueEndedIndicatorSize = { k_dialogueSpeechSprites[DIALOGUE_FINISHED_INDICATOR_SPRITE].spriteSize.x / k_UIToGameCanvasScale,
-							          k_dialogueSpeechSprites[DIALOGUE_FINISHED_INDICATOR_SPRITE].spriteSize.y / k_UIToGameCanvasScale };
-Vec2 k_dialogueOptionBorderSize = { k_dialogueSpeechSprites[DIALOGUE_OPTION_BORDER_SPRITE].spriteSize.x / k_UIToGameCanvasScale,
-									  k_dialogueSpeechSprites[DIALOGUE_OPTION_BORDER_SPRITE].spriteSize.y / k_UIToGameCanvasScale };
+Vec2 k_speechIndicatorSize = { k_dialogueSpeechSprites[UISystem::DIALOGUE_INDICATOR_SPRITE].spriteSize.x / k_UIToGameCanvasScale,
+							   k_dialogueSpeechSprites[UISystem::DIALOGUE_INDICATOR_SPRITE].spriteSize.y / k_UIToGameCanvasScale };
+Vec2 k_dialogueEndedIndicatorSize = { k_dialogueSpeechSprites[UISystem::DIALOGUE_FINISHED_INDICATOR_SPRITE].spriteSize.x / k_UIToGameCanvasScale,
+							          k_dialogueSpeechSprites[UISystem::DIALOGUE_FINISHED_INDICATOR_SPRITE].spriteSize.y / k_UIToGameCanvasScale };
+Vec2 k_dialogueOptionBorderSize = { k_dialogueSpeechSprites[UISystem::DIALOGUE_OPTION_BORDER_SPRITE].spriteSize.x / k_UIToGameCanvasScale,
+									  k_dialogueSpeechSprites[UISystem::DIALOGUE_OPTION_BORDER_SPRITE].spriteSize.y / k_UIToGameCanvasScale };
 
-Vec2 k_dialogueHoveredBorderSize = { k_dialogueSpeechSprites[DIALOGUE_OPTION_HOVERED_BORDER_SPRITE].spriteSize.x / k_UIToGameCanvasScale,
-									  k_dialogueSpeechSprites[DIALOGUE_OPTION_HOVERED_BORDER_SPRITE].spriteSize.y / k_UIToGameCanvasScale };
+Vec2 k_dialogueHoveredBorderSize = { k_dialogueSpeechSprites[UISystem::DIALOGUE_OPTION_HOVERED_BORDER_SPRITE].spriteSize.x / k_UIToGameCanvasScale,
+									  k_dialogueSpeechSprites[UISystem::DIALOGUE_OPTION_HOVERED_BORDER_SPRITE].spriteSize.y / k_UIToGameCanvasScale };
 
-Vec2 k_tensionFadeSize = { k_dialogueSpeechSprites[DIALOGUE_TENSION_FADE_SPRITE].spriteSize.x / k_UIToGameCanvasScale,
-									  k_dialogueSpeechSprites[DIALOGUE_TENSION_FADE_SPRITE].spriteSize.y / k_UIToGameCanvasScale };
+Vec2 k_tensionFadeSize = { k_dialogueSpeechSprites[UISystem::DIALOGUE_TENSION_FADE_SPRITE].spriteSize.x / k_UIToGameCanvasScale,
+									  k_dialogueSpeechSprites[UISystem::DIALOGUE_TENSION_FADE_SPRITE].spriteSize.y / k_UIToGameCanvasScale };
 
-Vec2 k_rostovFaceSpriteSize = { k_dialogueSpeechSprites[DIALOGUE_ROSTOV_FACE_SPRITE].spriteSize.x / k_UIToGameCanvasScale,
-								k_dialogueSpeechSprites[DIALOGUE_ROSTOV_FACE_SPRITE].spriteSize.y / k_UIToGameCanvasScale };
-
-Vec2 k_unknownFaceSpriteSize = { k_dialogueSpeechSprites[DIALOGUE_UNKNOWN_FACE_SPRITE].spriteSize.x / k_UIToGameCanvasScale,
-								k_dialogueSpeechSprites[DIALOGUE_UNKNOWN_FACE_SPRITE].spriteSize.y / k_UIToGameCanvasScale };
+Vec2 k_rostovFaceSpriteSize = { k_dialogueSpeechSprites[UISystem::DIALOGUE_ROSTOV_FACE_SPRITE].spriteSize.x / k_UIToGameCanvasScale,
+								k_dialogueSpeechSprites[UISystem::DIALOGUE_ROSTOV_FACE_SPRITE].spriteSize.y / k_UIToGameCanvasScale };
 
 void UISystem::start()
 {
@@ -2199,8 +2185,10 @@ void UISystem::update()
 			{
 				_cellphone.state = CELLPHONE_TALKING;
 				pushCellphoneDialogue(_cellphone.textToShowOnAnswer, _cellphone.dialogueOptionsToShowOnAnswer);
+				pushTensionBar(_cellphone.tensionFaceSprite);
 				_cellphone.textToShowOnAnswer = INVALID_TEXT;
 				_cellphone.dialogueOptionsToShowOnAnswer = {};
+				_cellphone.tensionFaceSprite = DIALOGUE_BASE_SPRITE;
 			}
 			break;
 
@@ -2466,7 +2454,7 @@ void UISystem::update()
 						s_camera.doShake(MEDIUM_SHAKE, 0.f);
 					}
 
-					s_playerTension += dialogueOption.tensionDelta;
+					_playerTension += dialogueOption.tensionDelta;
 
 					_currentDialogue.dialogueOptionPressedThisFrame = dialogueOption.dialogueType;
 
@@ -2668,7 +2656,7 @@ void UISystem::update()
 		// Incrase player tension once when dialogue ends
 		if (_currentDialogue.timeSinceFinalCharacterWasDrawn < 0.001f)
 		{
-			s_playerTension += _currentDialogue.tensionDelta;
+			_playerTension += _currentDialogue.tensionDelta;
 		}
 
 		_currentDialogue.timeSinceFinalCharacterWasDrawn += k_deltaTime;
@@ -2757,9 +2745,9 @@ void UISystem::update()
 
 	// Tension bar logic
 	{
-		s_playerTension = min(s_playerTension, 100);
+		_playerTension = min(_playerTension, 100);
 		// * 0.5 since rostov's tension only takes half the bar and the enemy takes up the other half
-		_currentTensionSpriteXSize = lerp(_currentTensionSpriteXSize, s_playerTension * 0.5f, 0.2f);
+		_currentTensionSpriteXSize = lerp(_currentTensionSpriteXSize, _playerTension * 0.5f, 0.2f);
 	}
 
 #ifndef RELEASE_BUILD
@@ -2922,7 +2910,7 @@ void UISystem::render(RenderingSystem* renderingSystem)
 
 		// current * maxOpacity / maxTensionSize. Make sure doesn't go below min allowed opacity
 		float minOpacity = 150.f;
-		float opacity = mapRange(s_playerTension, 0.f, k_maxPlayerTension, 150.f, 255.f);
+		float opacity = mapRange(_playerTension, 0.f, k_maxTension, 150.f, 255.f);
 		SDL_SetTextureAlphaMod(atlas, opacity);
 
 		SDL_RenderTexture(s_renderer, atlas, &src, &dest);
@@ -2966,27 +2954,27 @@ void UISystem::render(RenderingSystem* renderingSystem)
 
 		// current * maxOpacity / maxTensionSize. Make sure doesn't go below min allowed opacity
 		float minOpacity = 150.f;
-		float opacity = mapRange(s_playerTension, 0.f, k_maxPlayerTension, 150.f, 255.f);
+		float opacity = mapRange(_playerTension, 0.f, k_maxTension, 150.f, 255.f);
 		SDL_SetTextureAlphaMod(atlas, opacity);
 
 		SDL_RenderTexture(s_renderer, atlas, &src, &dest);
 
 		// Enemy face
-		DialogueBoxSprite& rostovFace = k_dialogueSpeechSprites[DIALOGUE_ROSTOV_FACE_SPRITE];
-		src.x = rostovFace.atlasOffset.x;
-		src.y = rostovFace.atlasOffset.y;
-		src.w = rostovFace.spriteSize.x;
-		src.h = rostovFace.spriteSize.y;
+		DialogueBoxSprite& enemyFaceSprite = k_dialogueSpeechSprites[_enemyTensionFaceSprite];
+		src.x = enemyFaceSprite.atlasOffset.x;
+		src.y = enemyFaceSprite.atlasOffset.y;
+		src.w = enemyFaceSprite.spriteSize.x;
+		src.h = enemyFaceSprite.spriteSize.y;
 
 		dest.x = dest.x;
 		dest.y = dest.y - 1;
-		dest.w = k_rostovFaceSpriteSize.x;
-		dest.h = k_rostovFaceSpriteSize.y;
+		dest.w = enemyFaceSprite.spriteSize.x / k_UIToGameCanvasScale;
+		dest.h = enemyFaceSprite.spriteSize.x / k_UIToGameCanvasScale;
 
 		SDL_SetTextureColorMod(atlas, 255, 255, 255);
 		SDL_SetTextureAlphaMod(atlas, 255);
 
-		SDL_RenderTextureRotated(s_renderer, atlas, &src, &dest, 0, nullptr, SDL_FLIP_HORIZONTAL);
+		SDL_RenderTexture(s_renderer, atlas, &src, &dest);
 	}
 
 	// Prevent executing any code if there's nothing to print
@@ -3593,11 +3581,12 @@ bool UISystem::didChooseDialogueOptionThisFrame(TextType dialogueType)
 	return _currentDialogue.dialogueOptionPressedThisFrame == dialogueType;
 }
 
-void UISystem::receivePhoneCallAndPushDialogueOnAnswer(TextType dialogueTextType, const DialogueOptionsDTO dialogueOptions)
+void UISystem::receivePhoneCallAndPushDialogueOnAnswer(UISystem::DialgueSpriteType tensionFaceSprite, TextType dialogueTextType, const DialogueOptionsDTO dialogueOptions)
 {
 	_cellphone.state = CELLPHONE_PENDING_CALL_STATE;
 	_cellphone.textToShowOnAnswer = dialogueTextType;
 	_cellphone.dialogueOptionsToShowOnAnswer = dialogueOptions;
+	_cellphone.tensionFaceSprite = tensionFaceSprite;
 }
 
 void UISystem::hangupPhone()
@@ -3607,7 +3596,6 @@ void UISystem::hangupPhone()
 
 void UISystem::pushCellphoneDialogue(TextType dialogueTextType, const DialogueOptionsDTO dialogueOptions)
 {
-	pushTensionBar();
 	pushEntityDialogue(dialogueTextType, dialogueOptions, false, {}, DIALOGUE_CENTER_ALIGNED);
 }
 

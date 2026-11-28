@@ -177,6 +177,24 @@ public:
 	void render(RenderingSystem* renderingSystem);
 	void debugColliders();
 
+	enum DialgueSpriteType
+	{
+		DIALOGUE_BASE_SPRITE,
+		DIALOGUE_INDICATOR_SPRITE,
+		DIALOGUE_INDICATOR_OUTLINE_SPRITE,
+		DIALOGUE_FINISHED_INDICATOR_SPRITE,
+		DIALOGUE_OPTION_BORDER_SPRITE,
+		DIALOGUE_OPTION_HOVERED_BORDER_SPRITE,
+		DIALOGUE_TENSION_FADE_SPRITE,
+		// Tension portraits
+		DIALOGUE_ROSTOV_FACE_SPRITE,
+		DIALOGUE_UNKNOWN_FACE_SPRITE,
+		DIALOGUE_PA_FACE_SPRITE,
+		DIALOGUE_OSKAR_FACE_SPRITE,
+		DIALOGUE_HUGO_FACE_SPRITE,
+		DIALOGUE_SPRITE_COUNT
+	};
+
 	struct DialogueCharacter
 	{
 		IVec2 atlasOffset{ 0,0 };
@@ -402,7 +420,7 @@ public:
 	void pushEntityDialogue(TextType dialogueTextType, const DialogueOptionsDTO dialogueOptions = {},
 					  bool isScreenSpace = false, Vec2 screenSpacePosition = {0.f, 0.f}, DialogueAlignmentType alignmentType = DIALOGUE_CENTER_ALIGNED);
 	void pushCellphoneDialogue(TextType dialogueTextType, const DialogueOptionsDTO dialogueOptions = {});
-	void receivePhoneCallAndPushDialogueOnAnswer(TextType dialogueTextType, const DialogueOptionsDTO dialogueOptions = {});
+	void receivePhoneCallAndPushDialogueOnAnswer(UISystem::DialgueSpriteType tensionFaceSprite, TextType dialogueTextType, const DialogueOptionsDTO dialogueOptions = {});
 
 	bool isCurrentDialogue(TextType dialogueType);
 	bool isDialogueBeingInterrupted(TextType dialogueType);
@@ -434,7 +452,6 @@ public:
 	void delayNextDialogueFor(float seconds);
 	DelayedDialogueData _delayedDialogueData;
 
-	float _currentTensionSpriteXSize = 0.f;
 	TextType _lastDialogueType = INVALID_TEXT;
 	TextType _lastOptionChosen = INVALID_TEXT;
 
@@ -451,13 +468,21 @@ public:
 		CellphoneState state = CELLPHONE_NOT_VISIBLE_STATE;
 		TextType textToShowOnAnswer = INVALID_TEXT;
 		DialogueOptionsDTO dialogueOptionsToShowOnAnswer{ INVALID_TEXT , INVALID_TEXT , INVALID_TEXT };
+		UISystem::DialgueSpriteType tensionFaceSprite = DIALOGUE_BASE_SPRITE;
 	};
 
 	void hangupPhone();
 
 	Cellphone _cellphone;
 
+	// Tension
+	float _currentTensionSpriteXSize = 0.f;
 	bool _isTensionBarVisible = false;
-	void pushTensionBar() { _isTensionBarVisible = true; }
+
+	uint8_t _playerTension = 0;
+	uint8_t _enemyTension = 0;
+	DialgueSpriteType _enemyTensionFaceSprite = DIALOGUE_UNKNOWN_FACE_SPRITE;
+
+	void pushTensionBar(DialgueSpriteType enemyTensionFaceSprite) { _isTensionBarVisible = true; _enemyTensionFaceSprite = enemyTensionFaceSprite; _enemyTension = 0; }
 	void popTensionBar() { _isTensionBarVisible = false; }
 };
