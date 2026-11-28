@@ -2858,6 +2858,8 @@ void UISystem::render(RenderingSystem* renderingSystem)
 
 	// Tension bar
 	float tensionBarXSize = 90.f;
+	float tensionBarHeight = 1.85f;
+	float tensionBarYPos = 144.f;
 	if(_isTensionBarVisible)
 	{
 		// Reuse the same texture since it's a white 1x1 pixel
@@ -2869,9 +2871,9 @@ void UISystem::render(RenderingSystem* renderingSystem)
 		src.h = baseSprite.spriteSize.y;
 
 		dest.x = (k_baseGameWidth * 0.5f) - (tensionBarXSize * 0.5f);
-		dest.y = 144.f;
+		dest.y = tensionBarYPos;
 		dest.w = tensionBarXSize;
-		dest.h = 1.85f;
+		dest.h = tensionBarHeight;
 
 		SDL_Texture* atlas = renderingSystem->loadAtlas(baseSprite.atlasType);
 		SDL_SetTextureColorMod(atlas, 98, 85, 101);
@@ -2942,6 +2944,49 @@ void UISystem::render(RenderingSystem* renderingSystem)
 		SDL_SetTextureAlphaMod(atlas, 255);
 
 		SDL_RenderTexture(s_renderer, atlas, &src, &dest);
+	}
+
+	// Draw enemy tension inside bar
+	if (_isTensionBarVisible)
+	{
+		// Tension bar - Reuse the same texture since it's a white 1x1 pixel
+		DialogueBoxSprite& baseSprite = k_dialogueSpeechSprites[DIALOGUE_BASE_SPRITE];
+		src.x = baseSprite.atlasOffset.x;
+		src.y = baseSprite.atlasOffset.y;
+		src.w = baseSprite.spriteSize.x;
+		src.h = baseSprite.spriteSize.y;
+
+		dest.x = (k_baseGameWidth * 0.5f) + (tensionBarXSize * 0.5f) + (k_tensionFadeSize.x) - (_currentTensionSpriteXSize);
+		dest.y = tensionBarYPos;
+		dest.w = _currentTensionSpriteXSize;
+		dest.h = tensionBarHeight;
+
+		SDL_Texture* atlas = renderingSystem->loadAtlas(baseSprite.atlasType);
+		SDL_SetTextureColorMod(atlas, 255, 0, 0);
+
+		// current * maxOpacity / maxTensionSize. Make sure doesn't go below min allowed opacity
+		float minOpacity = 150.f;
+		float opacity = mapRange(s_playerTension, 0.f, k_maxPlayerTension, 150.f, 255.f);
+		SDL_SetTextureAlphaMod(atlas, opacity);
+
+		SDL_RenderTexture(s_renderer, atlas, &src, &dest);
+
+		// Enemy face
+		DialogueBoxSprite& rostovFace = k_dialogueSpeechSprites[DIALOGUE_ROSTOV_FACE_SPRITE];
+		src.x = rostovFace.atlasOffset.x;
+		src.y = rostovFace.atlasOffset.y;
+		src.w = rostovFace.spriteSize.x;
+		src.h = rostovFace.spriteSize.y;
+
+		dest.x = dest.x;
+		dest.y = dest.y - 1;
+		dest.w = k_rostovFaceSpriteSize.x;
+		dest.h = k_rostovFaceSpriteSize.y;
+
+		SDL_SetTextureColorMod(atlas, 255, 255, 255);
+		SDL_SetTextureAlphaMod(atlas, 255);
+
+		SDL_RenderTextureRotated(s_renderer, atlas, &src, &dest, 0, nullptr, SDL_FLIP_HORIZONTAL);
 	}
 
 	// Prevent executing any code if there's nothing to print
