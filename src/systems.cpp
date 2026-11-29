@@ -2929,6 +2929,7 @@ void UISystem::render(RenderingSystem* renderingSystem)
 		dest.w = k_rostovFaceSpriteSize.x;
 		dest.h = k_rostovFaceSpriteSize.y;
 
+		
 		SDL_SetTextureColorMod(atlas, 255, 255, 255);
 		SDL_SetTextureAlphaMod(atlas, 255);
 

@@ -129,8 +129,6 @@ enum LevelStages
 	HUGO_INTERROGATION_STAGE,
 	PHONE_CONFRONTATION_STAGE,
 	FREE_STAGE,
-    GANGSTER_CONFRONTATION_STAGE_OLD,
-	PHONE_CONFRONTATION_STAGE_OLD,
     LEVEL_STAGES_COUNT,
 };
 static const char* s_levelStagesString = { "MARKETING_PHONE_STAGE\0FIRST_DAD_PHONE_STAGE\0GANGSTER_CONFRONTATION_SAGE\0HUGO_INTERROGATION_STAGE\0PHONE_CONFRONTATION_STAGE\0FREE_STAGE\0" };
@@ -178,41 +176,6 @@ struct HugoInterrogationStageData
 	}
 };
 
-struct GangsterConfrontationStageDataOld
-{
-	bool canDarwinMoveToKitchen = true;
-	bool hasStartedConfrontationDialogue = false;
-	bool hasToldRostovToNotGetInvolved = false;
-	bool rostovHasGrabbedCue = false;
-	bool canOskarMoveClose = false;
-	bool hasRostovAttackedEnemy = false;
-
-	bool hasHugoHelpedBrother = false;
-	bool canHugoReachBrother = false;
-	bool canHugoReachRostov = false;
-	float waitToCheckIfOskarIsDead = k_invalidTime;
-	bool hasRostovAttackedHugo = false;
-	bool hasDarwinAskedToNotKillHugo = false;
-	bool canDarwinComeClose = false;
-
-	void reset()
-	{
-		canDarwinMoveToKitchen = true;
-		hasStartedConfrontationDialogue = false;
-		hasToldRostovToNotGetInvolved = false;
-		canOskarMoveClose = false;
-		rostovHasGrabbedCue = false;
-		hasRostovAttackedEnemy = false;
-		hasHugoHelpedBrother = false;
-		canHugoReachBrother = false;
-		canHugoReachRostov = false;
-		waitToCheckIfOskarIsDead = k_invalidTime;
-		hasRostovAttackedHugo = false;
-		hasDarwinAskedToNotKillHugo = false;
-		canDarwinComeClose = false;
-	}
-};
-
 struct PhoneConfrontationStage
 {
 	bool hasStarted = false;
@@ -220,28 +183,6 @@ struct PhoneConfrontationStage
 	void reset()
 	{
 		hasStarted = false;
-	}
-};
-
-struct PhoneConfrontationStageOld
-{
-	float waitForHugoCallTimer = 0.f;
-	bool hasHugoPhoneStartedRinging = false;
-	float lookAtDarwinTimer = k_invalidTime;
-	float askForDieselRepeatTimer = k_invalidTime;
-	bool hasDarwinComplainedAboutKillingHugo = false;
-	float darwinFinalDialogueTimer = k_invalidTime;
-	bool canHugoProvokeDarwin = false;
-
-	void reset()
-	{
-		waitForHugoCallTimer = 0.f;
-		hasHugoPhoneStartedRinging = false;
-		lookAtDarwinTimer = k_invalidTime;
-		hasDarwinComplainedAboutKillingHugo = false;
-		darwinFinalDialogueTimer = k_invalidTime;
-		askForDieselRepeatTimer = k_invalidTime;
-		canHugoProvokeDarwin = false;
 	}
 };
 
@@ -255,11 +196,10 @@ public:
 
 private:
 	LevelStages _currentLevelStage = MARKETING_PHONE_STAGE;
+
 	GangsterConfrontagionStageData _confrontStageData;
-	GangsterConfrontationStageDataOld _oldGangsterConfrontationStageData;
 	HugoInterrogationStageData _interrogationStageData;
 	PhoneConfrontationStage _phoneStageData;
-	PhoneConfrontationStageOld _oldphoneConfrontationStageData;
 
 	bool _hasOpenedRestaurantDoor = false;
 };
