@@ -2554,7 +2554,14 @@ void debugFunction()
         return;
     }
 
+    if (s_uiSystem._enemyTension >= k_maxTension)
+    {
+        s_uiSystem._enemyTension = 0;
+        return;
+    }
+
     s_uiSystem._playerTension += 10;
+    s_uiSystem._enemyTension += 20;
 }
 
 void Level::imguiRender()

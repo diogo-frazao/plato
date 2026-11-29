@@ -476,11 +476,13 @@ public:
 	Cellphone _cellphone;
 
 	// Tension
-	float _currentTensionSpriteXSize = 0.f;
 	bool _isTensionBarVisible = false;
 
 	uint8_t _playerTension = 0;
+	float _playerTensionSpriteXSize = 0.f;
+
 	uint8_t _enemyTension = 0;
+	float _enemyTensionSpriteXSize = 0.f;
 	DialgueSpriteType _enemyTensionFaceSprite = DIALOGUE_UNKNOWN_FACE_SPRITE;
 
 	void pushTensionBar(DialgueSpriteType enemyTensionFaceSprite) { _isTensionBarVisible = true; _enemyTensionFaceSprite = enemyTensionFaceSprite; _enemyTension = 0; }

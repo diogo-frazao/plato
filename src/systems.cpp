@@ -2745,9 +2745,12 @@ void UISystem::update()
 
 	// Tension bar logic
 	{
-		_playerTension = min(_playerTension, 100);
-		// * 0.5 since rostov's tension only takes half the bar and the enemy takes up the other half
-		_currentTensionSpriteXSize = lerp(_currentTensionSpriteXSize, _playerTension * 0.5f, 0.2f);
+		_playerTension = min(_playerTension, k_maxTension);
+		_enemyTension = min(_enemyTension, k_maxTension);
+
+		// * 0.5 since tension only takes half the bar and the enemy takes up the other half
+		_playerTensionSpriteXSize = lerp(_playerTensionSpriteXSize, _playerTension * 0.5f, 0.2f);
+		_enemyTensionSpriteXSize = lerp(_enemyTensionSpriteXSize, _enemyTension * 0.5f, 0.2f);
 	}
 
 #ifndef RELEASE_BUILD
@@ -2903,15 +2906,13 @@ void UISystem::render(RenderingSystem* renderingSystem)
 		src.h = baseSprite.spriteSize.y;
 
 		dest.x = (k_baseGameWidth * 0.5f) - (tensionBarXSize * 0.5f) - (k_tensionFadeSize.x);
-		dest.w = _currentTensionSpriteXSize;
+		dest.w = _playerTensionSpriteXSize;
 
 		SDL_Texture* atlas = renderingSystem->loadAtlas(baseSprite.atlasType);
-		SDL_SetTextureColorMod(atlas, 255, 0, 0);
-
-		// current * maxOpacity / maxTensionSize. Make sure doesn't go below min allowed opacity
-		float minOpacity = 150.f;
-		float opacity = mapRange(_playerTension, 0.f, k_maxTension, 150.f, 255.f);
-		SDL_SetTextureAlphaMod(atlas, opacity);
+		float r = mapRange(_playerTension, 0.f, k_maxTension, 39, 255);
+		float g = mapRange(_playerTension, 0.f, k_maxTension, 11, 0);
+		float b = mapRange(_playerTension, 0.f, k_maxTension, 11, 0);
+		SDL_SetTextureColorMod(atlas, r, g, b);
 
 		SDL_RenderTexture(s_renderer, atlas, &src, &dest);
 
@@ -2944,18 +2945,16 @@ void UISystem::render(RenderingSystem* renderingSystem)
 		src.w = baseSprite.spriteSize.x;
 		src.h = baseSprite.spriteSize.y;
 
-		dest.x = (k_baseGameWidth * 0.5f) + (tensionBarXSize * 0.5f) + (k_tensionFadeSize.x) - (_currentTensionSpriteXSize);
+		dest.x = (k_baseGameWidth * 0.5f) + (tensionBarXSize * 0.5f) + (k_tensionFadeSize.x) - (_enemyTensionSpriteXSize);
 		dest.y = tensionBarYPos;
-		dest.w = _currentTensionSpriteXSize;
+		dest.w = _enemyTensionSpriteXSize;
 		dest.h = tensionBarHeight;
 
 		SDL_Texture* atlas = renderingSystem->loadAtlas(baseSprite.atlasType);
-		SDL_SetTextureColorMod(atlas, 255, 0, 0);
-
-		// current * maxOpacity / maxTensionSize. Make sure doesn't go below min allowed opacity
-		float minOpacity = 150.f;
-		float opacity = mapRange(_playerTension, 0.f, k_maxTension, 150.f, 255.f);
-		SDL_SetTextureAlphaMod(atlas, opacity);
+		float r = mapRange(_enemyTension, 0.f, k_maxTension, 39, 255);
+		float g = mapRange(_enemyTension, 0.f, k_maxTension, 11, 0);
+		float b = mapRange(_enemyTension, 0.f, k_maxTension, 11, 0);
+		SDL_SetTextureColorMod(atlas, r, g, b);
 
 		SDL_RenderTexture(s_renderer, atlas, &src, &dest);
 
@@ -2973,7 +2972,6 @@ void UISystem::render(RenderingSystem* renderingSystem)
 
 		SDL_SetTextureColorMod(atlas, 255, 255, 255);
 		SDL_SetTextureAlphaMod(atlas, 255);
-
 		SDL_RenderTexture(s_renderer, atlas, &src, &dest);
 	}
 
