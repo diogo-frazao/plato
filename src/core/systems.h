@@ -317,6 +317,25 @@ public:
 		DIALOGUE_FINISHED_INTERRUPTED, // Set automatically when all characters from the interruption are off screen. Moves automatically to ended state when all are off screen + fade out ended.
 	};
 
+	struct EffectWithParamaters
+	{
+		TextEffectType effect = INVALID_EFFECT;
+		float effectArgument = k_invalidId;
+		float secondsToApplyEffectAfterDialogueStarted = k_invalidTime;
+
+		bool isValid()
+		{
+			return effect != INVALID_EFFECT;
+		}
+
+		void reset()
+		{
+			effect = INVALID_EFFECT;
+			effectArgument = k_invalidId;
+			secondsToApplyEffectAfterDialogueStarted = k_invalidTime;
+		}
+	};
+
 	struct Dialogue
 	{
 		DialogueCharacter characters[k_maxCharactersPerDialogue];
@@ -474,6 +493,8 @@ public:
 	void hangupPhone();
 
 	Cellphone _cellphone;
+
+	EffectWithParamaters _effectsWithParamatersToApply;
 
 	// Tension
 	bool _isTensionBarVisible = false;

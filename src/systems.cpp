@@ -2169,6 +2169,25 @@ void UISystem::update()
 		}
 	}
 
+	// Handle text effects with parameters
+	if (_effectsWithParamatersToApply.isValid())
+	{
+		if (_currentDialogue.timeSinceDialogueStarted >= _effectsWithParamatersToApply.secondsToApplyEffectAfterDialogueStarted)
+		{
+			switch (_effectsWithParamatersToApply.effect)
+			{
+			case CHANGE_PLAYER_TENSION_EFFECT:
+				_playerTension += _effectsWithParamatersToApply.effectArgument;
+				break;
+			case CHANGE_ENEMY_TENSION_EFFECT:
+				_enemyTension += _effectsWithParamatersToApply.effectArgument;
+				break;
+			}
+
+			_effectsWithParamatersToApply.reset();
+		}
+	}
+
 	// Handle cellphone state
 	{
 		auto* t = getComponentFromEntity<TransformComponent>(*_cellphone.entity);
@@ -3720,6 +3739,8 @@ void UISystem::pushEntityDialogue(TextType dialogueTextType, const DialogueOptio
 	uint8_t effectNameLength = 0;
 	static char effectToApplyName[64] = "";
 
+	bool isCheckingArgumentForEffect = false;
+
 	// Same as i inside the for loop but ignores everything that's text effects syntax
 	uint16_t mainDialogueCurrentCharacterIndex = 0;
 
@@ -3745,6 +3766,7 @@ void UISystem::pushEntityDialogue(TextType dialogueTextType, const DialogueOptio
 		// The character [ is reserved for text effects (start and end)
 		// We also continue since we don't want to draw to the text the effect code
 		// Ex: [yellow] Hello [yellow] should only be printed to the user as Hello.
+		// There are also text effects with paramaters that follow this syntax: [effectName=param] [pTension=10]
 		if (c == '[')
 		{
 			isCheckingEffectName = true;
@@ -3779,6 +3801,45 @@ void UISystem::pushEntityDialogue(TextType dialogueTextType, const DialogueOptio
 				continue;
 			}
 
+			// Only used for text effects with parameters. Ex: [ptension=10]
+			// It signals we shuold stop reading the effectName and we'll instead start checking the argument
+			if (c == '=')
+			{
+				textEffectApplying = getTextEffectTypeFromName(effectToApplyName);
+
+				isCheckingArgumentForEffect = true;
+				isCheckingEffectName = false;
+				memset(effectToApplyName, 0, effectNameLength);
+				effectNameLength = 0;
+				continue;
+			}
+
+			effectToApplyName[effectNameLength++] = c;
+			continue;
+		}
+
+		if (isCheckingArgumentForEffect)
+		{
+			if (c == ']')
+			{
+				const int8_t argumentAsNumber = std::atoi(effectToApplyName);
+				_effectsWithParamatersToApply.effect = textEffectApplying;
+				_effectsWithParamatersToApply.effectArgument = (float)argumentAsNumber;
+
+				// Apply a text effect with arguments will be done 0.5 seconds after the previous character is shown, 
+				// and we delay the next character for 1 second to allow the user to understand the effect
+				_effectsWithParamatersToApply.secondsToApplyEffectAfterDialogueStarted = secondsToShowPreviousCharacter + 0.5f;
+				extraSecondsToStartShowingCharacter = 1.f;
+
+				textEffectApplying = INVALID_EFFECT;
+				isCheckingArgumentForEffect = false;
+				isCheckingEffectName = false;
+				memset(effectToApplyName, 0, effectNameLength);
+				effectNameLength = 0;
+				continue;
+			}
+
+			// Re use the variables for the effect name for the argument
 			effectToApplyName[effectNameLength++] = c;
 			continue;
 		}

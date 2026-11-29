@@ -430,6 +430,8 @@ enum TextEffectType
 	BIG_RED_SHAKE_EFFECT, // Same as above, but even more exxagerated
 	ALMOST_DEAD_EFFECT, // Used when characters are in waiting to die state. Applied automatically on top of other effects if talking character is waiting to die
 	WAIT_EFFECT, // When used, the next character will only play after 0.5 seconds
+	CHANGE_PLAYER_TENSION_EFFECT, // Used when rostov's tension should increase
+	CHANGE_ENEMY_TENSION_EFFECT, // Used when the enemy's tension should increase
 	//No Wait
 	NO_WAIT_EFFECT, // If the last word didn't end ex: "Rostov your shift is o-". The wait time to move to the next dialogue is 0.5
 };

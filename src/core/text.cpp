@@ -564,6 +564,15 @@ TextEffectType getTextEffectTypeFromName(char* effectName)
 		return WAIT_EFFECT;
 	}
 
+	if (strcmp(effectName, "ptension+") == 0)
+	{
+		return CHANGE_PLAYER_TENSION_EFFECT;
+	}
+
+	if (strcmp(effectName, "etension+") == 0)
+	{
+		return CHANGE_ENEMY_TENSION_EFFECT;
+	}
 	if (strcmp(effectName, "nowait") == 0)
 	{
 		return NO_WAIT_EFFECT;
