@@ -12,6 +12,9 @@
 #include "../resources/shaders/compiled/testgpurender_effects_grayscale.frag.spv.h"
 #include "../resources/shaders/compiled/testgpurender_effects_red.frag.dxil.h"
 
+#include "../resources/shaders/compiled/lighting_shader.frag.dxil.h"
+#include "../resources/shaders/compiled/lighting_shader.frag.spv.h"
+
 SDL_GPURenderState* exampleCreateGrayScaleShader()
 {
 	// Copied from testgpurender_effects.c
@@ -27,14 +30,14 @@ SDL_GPURenderState* exampleCreateGrayScaleShader()
 	if (formats & SDL_GPU_SHADERFORMAT_SPIRV)
 	{
 		info.format = SDL_GPU_SHADERFORMAT_SPIRV;
-		info.code = testgpurender_effects_grayscale_frag_spv;
-		info.code_size = sizeof(testgpurender_effects_grayscale_frag_spv);
+		info.code = lighting_shader_frag_spv;
+		info.code_size = lighting_shader_frag_spv_len;
 	}
 	else if (formats & SDL_GPU_SHADERFORMAT_DXIL)
 	{
 		info.format = SDL_GPU_SHADERFORMAT_DXIL;
-		info.code = testgpurender_effects_red_frag_dxil;
-		info.code_size = testgpurender_effects_red_frag_dxil_len;
+		info.code = lighting_shader_frag_dxil;
+		info.code_size = lighting_shader_frag_dxil_len;
 	}
 	else if (formats & SDL_GPU_SHADERFORMAT_MSL)
 	{
@@ -43,7 +46,7 @@ SDL_GPURenderState* exampleCreateGrayScaleShader()
 	}
 
 	info.num_samplers = 1;
-	info.num_uniform_buffers = 0;
+	info.num_uniform_buffers = 1;
 	info.stage = SDL_GPU_SHADERSTAGE_FRAGMENT;
 
 	SDL_GPUShader* shader = SDL_CreateGPUShader(device, &info);
@@ -252,6 +255,13 @@ void RenderingSystem::renderCrosshair(float renderAlpha)
 	renderSpritesAtLayer(CROSSHAIR_LAYER, renderAlpha);
 }
 
+struct LightingShaderData
+{
+	float lightPosition[2];
+	float lightRadius;
+	float renderScale;
+};
+
 void RenderingSystem::renderSpritesAtLayer(LayerType layer, float renderAlpha)
 {
 	// Render directly to the window
@@ -381,7 +391,7 @@ void RenderingSystem::renderSpritesAtLayer(LayerType layer, float renderAlpha)
 			break;
 		}
 
-		bool testShader = false;
+		bool testShader = true;
 		if (entity.id == k_playerEntityId && testShader)
 		{
 			static SDL_GPURenderState* grayscaleRenderState = nullptr;
@@ -389,6 +399,16 @@ void RenderingSystem::renderSpritesAtLayer(LayerType layer, float renderAlpha)
 			{
 				grayscaleRenderState = exampleCreateGrayScaleShader();
 			}
+
+			// TODO: Hacky way to test shader
+			LightingShaderData lightData;
+			
+			// The coords that come from the vertex shader are in 1080p (my monitor), se need to scale the screen pos 180p to match that
+			lightData.lightPosition[0] = s_mousePositionThisFrameInScreenSpace.x;
+			lightData.lightPosition[1] = s_mousePositionThisFrameInScreenSpace.y;
+			lightData.lightRadius = 50.f;
+			lightData.renderScale = 6.f;
+			SDL_SetGPURenderStateFragmentUniforms(grayscaleRenderState, 0, &lightData, sizeof(lightData));
 
 			SDL_SetGPURenderState(s_renderer, grayscaleRenderState);
 			SDL_RenderTextureRotated(s_renderer, atlas, &_src, &_dest, spriteComponent->rotation, &rotationPoint, spriteComponent->flipX ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
