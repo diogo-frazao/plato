@@ -51,6 +51,7 @@ inline constexpr uint16_t k_baseGameWidth = 320;
 inline constexpr uint16_t k_baseGameHeight = 180;
 inline constexpr int32_t k_displayWindowWidth = 1280;
 inline constexpr int32_t k_displayWindowHeight = 720;
+inline uint8_t s_currentRenderScale = 1;
 
 inline struct SDL_Renderer* s_renderer = nullptr;
 inline bool s_vsyncEnabled = true;

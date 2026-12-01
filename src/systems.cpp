@@ -257,7 +257,7 @@ void RenderingSystem::renderCrosshair(float renderAlpha)
 
 struct LightingShaderData
 {
-	float lightPosition[2];
+	float lightTopCenterPosition[2];
 	float lightRadius;
 	float renderScale;
 };
@@ -403,14 +403,29 @@ void RenderingSystem::renderSpritesAtLayer(LayerType layer, float renderAlpha)
 			// TODO: Hacky way to test shader
 			LightingShaderData lightData;
 			
-			// The coords that come from the vertex shader are in 1080p (my monitor), se need to scale the screen pos 180p to match that
-			lightData.lightPosition[0] = s_mousePositionThisFrameInScreenSpace.x;
-			lightData.lightPosition[1] = s_mousePositionThisFrameInScreenSpace.y;
-			lightData.lightRadius = 50.f;
-			lightData.renderScale = 6.f;
-			SDL_SetGPURenderStateFragmentUniforms(grayscaleRenderState, 0, &lightData, sizeof(lightData));
+			Entity& light = getEntityById(7);
+			auto* lightSprite = getComponentFromEntity<SpriteComponent>(light);
+			auto* lightTransform = getComponentFromEntity<TransformComponent>(light);
+			float lightRadius = lightSprite->getCurrentSize().x * lightTransform->scale.x;
 
-			SDL_SetGPURenderState(s_renderer, grayscaleRenderState);
+			Vec2 characterCenterPos = { transformComponent->position.x + (spriteComponent->getCurrentSize().x * 0.5f),
+				transformComponent->position.y + (spriteComponent->getCurrentSize().y * 0.5f) };
+
+			if (characterCenterPos.x >= lightTransform->position.x && characterCenterPos.x <= lightTransform->position.x + lightRadius)
+			{
+				Vec2 lightTopCenterPosition = { lightTransform->position.x + lightRadius * 0.5f, lightTransform->position.y };
+				Vec2 lightTopCenterPositionInScreenSpace = convertCameraSpacePositionToScreenPosition(lightTopCenterPosition);
+
+				// The coords that come from the vertex shader are in 1080p (my monitor), se need to scale the screen pos 180p to match that
+				lightData.lightTopCenterPosition[0] = lightTopCenterPositionInScreenSpace.x;
+				lightData.lightTopCenterPosition[1] = lightTopCenterPositionInScreenSpace.y;
+				lightData.lightRadius = 100.f;
+				lightData.renderScale = s_currentRenderScale;
+				SDL_SetGPURenderStateFragmentUniforms(grayscaleRenderState, 0, &lightData, sizeof(lightData));
+
+				SDL_SetGPURenderState(s_renderer, grayscaleRenderState);
+			}
+
 			SDL_RenderTextureRotated(s_renderer, atlas, &_src, &_dest, spriteComponent->rotation, &rotationPoint, spriteComponent->flipX ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
 			SDL_SetGPURenderState(s_renderer, nullptr);
 		}

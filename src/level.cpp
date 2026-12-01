@@ -2257,12 +2257,14 @@ void Level::imguiRender()
             {
                 if (selectedEntityToInspect && isSelectedEntityOutlineVisible)
                 {
-                    Vec2 position = getComponentFromEntity<TransformComponent>(*selectedEntityToInspect)->position;
+                    auto* entityTransform = getComponentFromEntity<TransformComponent>(*selectedEntityToInspect);
                     auto* s = entityHasComponent<SpriteComponent>(*selectedEntityToInspect) ? getComponentFromEntity<SpriteComponent>(*selectedEntityToInspect) : nullptr;
                     IVec2 debugSize = s ? s->getCurrentSize() : IVec2(1, 1);
+                    debugSize.x *= entityTransform->scale.x;
+                    debugSize.y *= entityTransform->scale.y;
 
                     RectCollider outline = { {0,0}, debugSize };
-                    DebugSystem::debugRect(position, outline, { 255, 135, 0 });
+                    DebugSystem::debugRect(entityTransform->position, outline, { 255, 135, 0 });
                 }
 
                 for (Entity& entity : getAllEntities())

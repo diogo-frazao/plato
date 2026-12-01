@@ -147,6 +147,14 @@ void App::update()
                 return;
             }
 
+            if (event.type == SDL_EVENT_WINDOW_ENTER_FULLSCREEN || event.type == SDL_EVENT_WINDOW_LEAVE_FULLSCREEN)
+            {
+                int windowWidth = 0;
+                int windowHeight = 0;
+                SDL_GetWindowSize(_window, &windowWidth, &windowHeight);
+                s_currentRenderScale = windowHeight / k_baseGameHeight;
+            }
+
             _handleKeyboardInput(event);
             _handleMouseInput(event);
 
@@ -315,16 +323,19 @@ void testResolutions(SDL_Window* window)
     if (_wasKeyPressedThisFrame(SDL_SCANCODE_1))
     {
         SDL_SetWindowSize(window, 960, 540);
+        s_currentRenderScale = 3;
     }
 
     if (_wasKeyPressedThisFrame(SDL_SCANCODE_2))
     {
         SDL_SetWindowSize(window, k_displayWindowWidth, k_displayWindowHeight);
+        s_currentRenderScale = 4;
     }
 
     if (_wasKeyPressedThisFrame(SDL_SCANCODE_3))
     {
         SDL_SetWindowSize(window, 1920, 1080);
+        s_currentRenderScale = 6;
     }
 
     if (_wasKeyPressedThisFrame(SDL_SCANCODE_4))

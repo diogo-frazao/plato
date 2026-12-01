@@ -238,6 +238,14 @@ inline float convertWorldPositionToCameraSpace(const float pos)
 	return posWithZoom;
 }
 
+inline Vec2 convertCameraSpacePositionToScreenPosition(Vec2 posInCameraSpace)
+{
+	Vec2 screenSpacePosition;
+	screenSpacePosition.x = (posInCameraSpace.x - s_camera.position.x) / s_camera.zoom + s_camera.zoomFocusPoint.x;
+	screenSpacePosition.y = (posInCameraSpace.y - s_camera.position.y) / s_camera.zoom + s_camera.zoomFocusPoint.y;
+	return screenSpacePosition;
+}
+
 // Expects a worldRect with x,y in world position and w,h as the desired draw size
 // Used to render sprites, since they should be drawn taking into account the camera pos and zoom
 inline SDL_FRect convertWorldRectToCameraSpace(const SDL_FRect& worldRect)

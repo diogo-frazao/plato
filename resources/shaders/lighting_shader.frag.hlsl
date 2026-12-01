@@ -3,7 +3,7 @@ SamplerState u_sampler : register(s0, space2);
 
 cbuffer LightingShaderData : register(b0, space3)
 {
-    float2 lightPosition;
+    float2 lightTopCenterPositionInScreenSpace;
     float lightRadius;
     float renderScale;
 }
@@ -42,8 +42,8 @@ PSOutput main(PSInput input)
     bool isLeftPixelFree = u_texture.Sample(u_sampler, float2(input.v_uv.x - texelSize.x, input.v_uv.y)).a < 0.5f;
     bool isEdgePixel = isTopPixelFree || isRightPixelFree || isBottomPixelFree || isLeftPixelFree;
     
-    float2 pixelPosOriginalSize = floor(input.v_pos.xy / renderScale) + 0.5f;
-    float distanceToLight = distance(pixelPosOriginalSize, lightPosition);
+    float2 pixelPositionScreenSpaceOriginalSize = floor(input.v_pos.xy / renderScale) + 0.5f;
+    float distanceToLight = distance(pixelPositionScreenSpaceOriginalSize, lightTopCenterPositionInScreenSpace);
     bool isAffectByLight = distanceToLight < lightRadius;
     
     if (isEdgePixel && isAffectByLight)
