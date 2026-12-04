@@ -255,11 +255,17 @@ void RenderingSystem::renderCrosshair(float renderAlpha)
 	renderSpritesAtLayer(CROSSHAIR_LAYER, renderAlpha);
 }
 
-struct LightingShaderData
+struct CharacterLightUB
 {
-	float lightTopCenterPosition[2];
-	float lightRadius;
-	float renderScale;
+	float lightColor[4] = { 0.f, 0.f, 0.f, 1.f };
+
+	float lightTopCenterPosition[2] = { 0.f, 0.f };
+	float lightRadius = 0.f;
+	float renderScale = 1.f;
+
+	uint32_t isFlipped = 0;
+	float lightIntensity = 1.f;
+	float padding[2] = { 0.f, 0.f };
 };
 
 void RenderingSystem::renderSpritesAtLayer(LayerType layer, float renderAlpha)
@@ -401,7 +407,7 @@ void RenderingSystem::renderSpritesAtLayer(LayerType layer, float renderAlpha)
 			}
 
 			// TODO: Hacky way to test shader
-			LightingShaderData lightData;
+			CharacterLightUB characterLightUB;
 			
 			Entity& light = getEntityById(7);
 			auto* lightSprite = getComponentFromEntity<SpriteComponent>(light);
@@ -415,13 +421,19 @@ void RenderingSystem::renderSpritesAtLayer(LayerType layer, float renderAlpha)
 			{
 				Vec2 lightTopCenterPosition = { lightTransform->position.x + lightRadius * 0.5f, lightTransform->position.y };
 				Vec2 lightTopCenterPositionInScreenSpace = convertCameraSpacePositionToScreenPosition(lightTopCenterPosition);
+				Vec2 lightTopLeftInScreenSpace = convertCameraSpacePositionToScreenPosition(lightTransform->position);
 
 				// The coords that come from the vertex shader are in 1080p (my monitor), se need to scale the screen pos 180p to match that
-				lightData.lightTopCenterPosition[0] = lightTopCenterPositionInScreenSpace.x;
-				lightData.lightTopCenterPosition[1] = lightTopCenterPositionInScreenSpace.y;
-				lightData.lightRadius = 100.f;
-				lightData.renderScale = s_currentRenderScale;
-				SDL_SetGPURenderStateFragmentUniforms(grayscaleRenderState, 0, &lightData, sizeof(lightData));
+				characterLightUB.lightTopCenterPosition[0] = lightTopCenterPositionInScreenSpace.x;
+				characterLightUB.lightTopCenterPosition[1] = lightTopCenterPositionInScreenSpace.y;
+				characterLightUB.lightRadius = lightTopCenterPositionInScreenSpace.x - lightTopLeftInScreenSpace.x;
+				characterLightUB.lightColor[0] = lightSprite->color.r / 255.f + 0.4f;
+				characterLightUB.lightColor[1] = lightSprite->color.g / 255.f + 0.4f;
+				characterLightUB.lightColor[2] = lightSprite->color.b / 255.f;
+				characterLightUB.renderScale = s_currentRenderScale;
+				characterLightUB.lightIntensity = 2.f;
+				characterLightUB.isFlipped = spriteComponent->flipX;
+				SDL_SetGPURenderStateFragmentUniforms(grayscaleRenderState, 0, &characterLightUB, sizeof(characterLightUB));
 
 				SDL_SetGPURenderState(s_renderer, grayscaleRenderState);
 			}

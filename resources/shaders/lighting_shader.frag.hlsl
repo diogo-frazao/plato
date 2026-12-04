@@ -1,11 +1,17 @@
 Texture2D u_texture : register(t0, space2);
 SamplerState u_sampler : register(s0, space2);
 
-cbuffer LightingShaderData : register(b0, space3)
+cbuffer CharacterLightUB : register(b0, space3)
 {
+    float4 lightColor;
+    
     float2 lightTopCenterPositionInScreenSpace;
     float lightRadius;
     float renderScale;
+    
+    uint isFlippedHorizontally;
+    float lightIntensity;
+    float2 padding;
 };
 
 struct PSInput
@@ -68,6 +74,11 @@ PSOutput main(PSInput input)
         pixelNormal.x = (topLeft + 2.0f * left + bottomLeft) - (topRight + 2.0f * right + bottomRight);
         pixelNormal.y = (topLeft + 2.0f * top + topRight) - (bottomLeft + 2.0f * bottom + bottomRight);
 
+        if (isFlippedHorizontally != 0)
+        {
+            pixelNormal.x = -pixelNormal.x;
+        }
+
         float dotFromPixelNormalToLight = 1.0f;
         float normalLen = length(pixelNormal);
         if (normalLen > 0.0001f)
@@ -78,11 +89,9 @@ PSOutput main(PSInput input)
             dotFromPixelNormalToLight = saturate(dot(pixelNormal, pixelToLightDirection) * 0.7f + 0.3f);
         }
 
-        float3 lightColor = float3(1.0f, 1.0f, 0.0f);
         float attenuation = 1.0f - (distanceToLight / lightRadius);
-        float intensityFactor = attenuation * dotFromPixelNormalToLight;
-
-        pixel.rgb = lerp(pixel.rgb, lightColor, intensityFactor);
+        float intensityFactor = attenuation * dotFromPixelNormalToLight * lightIntensity;
+        pixel.rgb = lerp(pixel.rgb, float3(lightColor.r, lightColor.g, lightColor.b), intensityFactor);
     }
 
     output.o_color = pixel;
