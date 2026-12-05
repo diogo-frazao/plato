@@ -61,3 +61,30 @@ inline bool s_debugGridEnabled = false;
 
 //Gameplay related
 constexpr uint8_t k_maxTension = 100;
+
+// Shaders
+inline constexpr uint8_t k_maxNumberOfSimultaneousLightsInShader = 3;
+
+struct LightShaderDTO
+{
+	bool isValid()
+	{
+		return lightIntensity > 0.f;
+	}
+
+	void reset()
+	{
+		lightTopCenterPositionInScreenSpace[0] = 0.f;
+		lightTopCenterPositionInScreenSpace[1] = 0.f;
+		lightRadiusInScreenSpace = 0.f;
+		lightIntensity = 0.f;
+		lightEntityId = k_invalidId;
+	}
+
+	float lightTopCenterPositionInScreenSpace[2] = { 0.f, 0.f };
+	float lightRadiusInScreenSpace = 0.f;
+	float lightIntensity = 0.f;
+	int32_t lightEntityId = k_invalidId;
+	// 0 to 1 since it's used by the fragment shader
+	float lightColor[3] = { 0.f, 0.f, 0.f };
+};

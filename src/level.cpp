@@ -2355,6 +2355,10 @@ void Level::imguiRender()
                 inspectIntProperty("collidertopLeftPointOffset.x", &s->collidertopLeftPointOffset.x, selectedEntityToInspect);
                 inspectIntProperty("collidertopLeftPointOffset.y", &s->collidertopLeftPointOffset.y, selectedEntityToInspect);
 
+                inspectBoolProperty("isLightThatAffectsShader", &s->isLightThatAffectsShader, selectedEntityToInspect);
+                inspectFloatProperty("lightIntensity", &s->lightIntensity, selectedEntityToInspect);
+                inspectColorProperty("lightColor", &s->lightColor, selectedEntityToInspect);
+
                 endInspectorComponentSection();
             }
 

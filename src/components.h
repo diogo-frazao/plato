@@ -154,6 +154,13 @@ struct SpriteComponent
 	// Set automatically when we call createBakedHighlightForSprite
 	int32_t bakedHighlightEntityId = k_invalidId;
 
+	// If true, this sprite's color and intensity will be used by characters to highlight their outlines in a shader
+	bool isLightThatAffectsShader = false;
+	// Only used in character lighting shader. Higher means it's easier to reach the light color
+	float lightIntensity = 1.f;
+	// By default it's set to sprite color at runtime. Only used for lighting shader. Can be overriden
+	SDL_Color lightColor = { 0, 0, 0 };
+
 	// Used for inspector debugging. Only needs to print the variables exposed to the inspector.
 	void writeComponentDataToBuffer(const char* entityName, char* buffer, size_t bufferSize, size_t* currentWriteByte)
 	{
@@ -214,6 +221,35 @@ struct MovementComponent
 
 	// Used to know if an entity is touching the level bounds
 	bool isCollidingWithLevelGeometry = false;
+
+	// Used by characters to know which lights are near them and sent to the gpu for lighting shader
+	LightShaderDTO lightsNearCharacter[k_maxNumberOfSimultaneousLightsInShader];
+
+	int8_t getLightNearCharacterFreeIndex()
+	{
+		for (uint8_t i = 0; i < k_maxNumberOfSimultaneousLightsInShader; ++i)
+		{
+			if (!lightsNearCharacter[i].isValid())
+			{
+				return i;
+			}
+		}
+
+		return k_invalidId;
+	}
+
+	int8_t getLightInShaderArrayIndex(int32_t lightEntityId)
+	{
+		for (uint8_t i = 0; i < k_maxNumberOfSimultaneousLightsInShader; ++i)
+		{
+			if (lightsNearCharacter[i].lightEntityId == lightEntityId)
+			{
+				return i;
+			}
+		}
+
+		return k_invalidId;
+	}
 };
 
 enum WeaponType

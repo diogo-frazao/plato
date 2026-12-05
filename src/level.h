@@ -265,3 +265,24 @@ inline bool isCharacterWaitingToDie(Entity* entity)
 {
 	return entity->entityState == DAMAGED_STATE && getComponentFromEntity<SpriteComponent>(*entity)->animationData.finishedPlayingAnimation;
 }
+
+inline float getLightRange(SpriteComponent* lightSprite, TransformComponent* lightTransform)
+{
+	float lightRange = lightSprite->getCurrentSize().x * lightTransform->scale.x;
+	return lightRange;
+}
+
+inline bool isCharacterInsideLightRange(TransformComponent* characterTransform, SpriteComponent* characterSprite, TransformComponent* lightTransform, SpriteComponent* lightSprite)
+{
+	Vec2 characterCenterPos = { characterTransform->position.x + (characterSprite->getCurrentSize().x * 0.5f),
+								characterTransform->position.y + (characterSprite->getCurrentSize().y * 0.5f) };
+
+	float lightRange = getLightRange(lightSprite, lightTransform);
+	if (characterCenterPos.x >= lightTransform->position.x && characterCenterPos.x <= lightTransform->position.x + lightRange)
+	{
+		return true;
+	}
+
+	return false;
+}
+

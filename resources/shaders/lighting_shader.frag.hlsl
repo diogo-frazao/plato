@@ -6,10 +6,10 @@ cbuffer CharacterLightUB : register(b0, space3)
     float4 lightColor;
     
     float2 lightTopCenterPositionInScreenSpace;
-    float lightRadius;
+    float lightRadiusInScreenSpace;
     float renderScale;
     
-    uint isFlippedHorizontally;
+    uint isCharacterFlippedHorizontally;
     float lightIntensity;
     float2 padding;
 };
@@ -68,13 +68,13 @@ PSOutput main(PSInput input)
     float distanceToLight = length(pixelToLight);
 
     bool isEdgePixel = (top + right + bottom + left) < 4.0f;
-    if (isEdgePixel && (distanceToLight < lightRadius) && (distanceToLight > 0.001f))
+    if (isEdgePixel && (distanceToLight < lightRadiusInScreenSpace) && (distanceToLight > 0.001f))
     {
         float2 pixelNormal;
         pixelNormal.x = (topLeft + 2.0f * left + bottomLeft) - (topRight + 2.0f * right + bottomRight);
         pixelNormal.y = (topLeft + 2.0f * top + topRight) - (bottomLeft + 2.0f * bottom + bottomRight);
 
-        if (isFlippedHorizontally != 0)
+        if (isCharacterFlippedHorizontally != 0)
         {
             pixelNormal.x = -pixelNormal.x;
         }
@@ -89,7 +89,7 @@ PSOutput main(PSInput input)
             dotFromPixelNormalToLight = saturate(dot(pixelNormal, pixelToLightDirection) * 0.7f + 0.3f);
         }
 
-        float attenuation = 1.0f - (distanceToLight / lightRadius);
+        float attenuation = 1.0f - (distanceToLight / lightRadiusInScreenSpace);
         float intensityFactor = attenuation * dotFromPixelNormalToLight * lightIntensity;
         pixel.rgb = lerp(pixel.rgb, float3(lightColor.r, lightColor.g, lightColor.b), intensityFactor);
     }

@@ -259,11 +259,11 @@ struct CharacterLightUB
 {
 	float lightColor[4] = { 0.f, 0.f, 0.f, 1.f };
 
-	float lightTopCenterPosition[2] = { 0.f, 0.f };
-	float lightRadius = 0.f;
+	float lightTopCenterPositionInScreenSpace[2] = { 0.f, 0.f };
+	float lightRadiusInScreenSpace = 0.f;
 	float renderScale = 1.f;
 
-	uint32_t isFlipped = 0;
+	uint32_t isCharacterFlipped = 0;
 	float lightIntensity = 1.f;
 	float padding[2] = { 0.f, 0.f };
 };
@@ -406,35 +406,25 @@ void RenderingSystem::renderSpritesAtLayer(LayerType layer, float renderAlpha)
 				grayscaleRenderState = exampleCreateGrayScaleShader();
 			}
 
-			// TODO: Hacky way to test shader
-			CharacterLightUB characterLightUB;
-			
-			Entity& light = getEntityById(7);
-			auto* lightSprite = getComponentFromEntity<SpriteComponent>(light);
-			auto* lightTransform = getComponentFromEntity<TransformComponent>(light);
-			float lightRadius = lightSprite->getCurrentSize().x * lightTransform->scale.x;
-
-			Vec2 characterCenterPos = { transformComponent->position.x + (spriteComponent->getCurrentSize().x * 0.5f),
-				transformComponent->position.y + (spriteComponent->getCurrentSize().y * 0.5f) };
-
-			if (characterCenterPos.x >= lightTransform->position.x && characterCenterPos.x <= lightTransform->position.x + lightRadius)
+			auto* movementComponent = getComponentFromEntity<MovementComponent>(entity);
+			CharacterLightUB ub;
+			for (auto& lightShader : movementComponent->lightsNearCharacter)
 			{
-				Vec2 lightTopCenterPosition = { lightTransform->position.x + lightRadius * 0.5f, lightTransform->position.y };
-				Vec2 lightTopCenterPositionInScreenSpace = convertCameraSpacePositionToScreenPosition(lightTopCenterPosition);
-				Vec2 lightTopLeftInScreenSpace = convertCameraSpacePositionToScreenPosition(lightTransform->position);
+				if (!lightShader.isValid())
+				{
+					continue;
+				}
 
-				// The coords that come from the vertex shader are in 1080p (my monitor), se need to scale the screen pos 180p to match that
-				characterLightUB.lightTopCenterPosition[0] = lightTopCenterPositionInScreenSpace.x;
-				characterLightUB.lightTopCenterPosition[1] = lightTopCenterPositionInScreenSpace.y;
-				characterLightUB.lightRadius = lightTopCenterPositionInScreenSpace.x - lightTopLeftInScreenSpace.x;
-				characterLightUB.lightColor[0] = lightSprite->color.r / 255.f + 0.4f;
-				characterLightUB.lightColor[1] = lightSprite->color.g / 255.f + 0.4f;
-				characterLightUB.lightColor[2] = lightSprite->color.b / 255.f;
-				characterLightUB.renderScale = s_currentRenderScale;
-				characterLightUB.lightIntensity = 2.f;
-				characterLightUB.isFlipped = spriteComponent->flipX;
-				SDL_SetGPURenderStateFragmentUniforms(grayscaleRenderState, 0, &characterLightUB, sizeof(characterLightUB));
-
+				ub.lightColor[0] = lightShader.lightColor[0];
+				ub.lightColor[1] = lightShader.lightColor[1];
+				ub.lightColor[2] = lightShader.lightColor[2];
+				ub.lightTopCenterPositionInScreenSpace[0] = lightShader.lightTopCenterPositionInScreenSpace[0];
+				ub.lightTopCenterPositionInScreenSpace[1] = lightShader.lightTopCenterPositionInScreenSpace[1];
+				ub.lightRadiusInScreenSpace = lightShader.lightRadiusInScreenSpace;
+				ub.renderScale = s_currentRenderScale;
+				ub.isCharacterFlipped = spriteComponent->flipX;
+				ub.lightIntensity = lightShader.lightIntensity;
+				SDL_SetGPURenderStateFragmentUniforms(grayscaleRenderState, 0, &ub, sizeof(ub));
 				SDL_SetGPURenderState(s_renderer, grayscaleRenderState);
 			}
 
@@ -1275,18 +1265,108 @@ void MovementSystem::update()
 			continue;
 		}
 
-		if (entity.id == k_playerEntityId)
-		{
-			processMainCharacterMovement();
-			continue;
-		}
-
 		if (!entityHasComponent<MovementComponent>(entity))
 		{
 			continue;
 		}
 
 		auto* movementComponent = getComponentFromEntity<MovementComponent>(entity);
+
+		// Detect all lights nearby to send to shader
+		for (Entity& lightEntity : getAllEntities())
+		{
+			if (lightEntity.id == k_invalidId)
+			{
+				continue;
+			}
+
+			if (!entityHasComponent<SpriteComponent>(lightEntity))
+			{
+				continue;
+			}
+
+			auto* lightSprite = getComponentFromEntity<SpriteComponent>(lightEntity);
+			if (!lightSprite->isLightThatAffectsShader)
+			{
+				continue;
+			}
+
+			auto* entityTransform = getComponentFromEntity<TransformComponent>(entity);
+			auto* entitySprite = getComponentFromEntity<SpriteComponent>(entity);
+			auto* lightTransform = getComponentFromEntity<TransformComponent>(lightEntity);
+
+			if (isCharacterInsideLightRange(entityTransform, entitySprite, lightTransform, lightSprite))
+			{
+				int8_t lightIndex = movementComponent->getLightInShaderArrayIndex(lightEntity.id);
+				if (lightIndex == k_invalidId)
+				{
+					lightIndex = movementComponent->getLightNearCharacterFreeIndex();
+				}
+
+				if (lightIndex > k_invalidId)
+				{
+					LightShaderDTO& lightDTO = movementComponent->lightsNearCharacter[lightIndex];
+
+					float lightRange = getLightRange(lightSprite, lightTransform);
+
+					Vec2 lightTopCenterPositionInScreenSpace = { lightTransform->position.x + lightRange * 0.5f, lightTransform->position.y };
+					lightTopCenterPositionInScreenSpace = convertCameraSpacePositionToScreenPosition(lightTopCenterPositionInScreenSpace);
+					Vec2 lightTopLeftInScreenSpace = convertCameraSpacePositionToScreenPosition(lightTransform->position);
+
+					lightDTO.lightTopCenterPositionInScreenSpace[0] = lightTopCenterPositionInScreenSpace.x;
+					lightDTO.lightTopCenterPositionInScreenSpace[1] = lightTopCenterPositionInScreenSpace.y;
+					lightDTO.lightRadiusInScreenSpace = lightTopCenterPositionInScreenSpace.x - lightTopLeftInScreenSpace.x;
+					lightDTO.lightIntensity = lightSprite->lightIntensity;
+					lightDTO.lightEntityId = lightEntity.id;
+
+					if (!isColorValid(lightSprite->lightColor))
+					{
+						lightSprite->lightColor = lightSprite->color;
+					}
+
+					lightDTO.lightColor[0] = lightSprite->lightColor.r / 255.f;
+					lightDTO.lightColor[1] = lightSprite->lightColor.g / 255.f;
+					lightDTO.lightColor[2] = lightSprite->lightColor.b / 255.f;
+				}
+			}
+			else
+			{
+				int8_t lightInShaderIndex = movementComponent->getLightInShaderArrayIndex(lightEntity.id);
+				if (lightInShaderIndex > k_invalidId)
+				{
+					movementComponent->lightsNearCharacter[lightInShaderIndex].reset();
+				}
+			}
+		}
+
+		char test[64] = "Lights near entity id: ";
+		int count = 24;
+		int values[3] = { -1,-1,-1 };
+
+		for (int i = 0; i < 3; ++i)
+		{
+			LightShaderDTO& dto = movementComponent->lightsNearCharacter[i];
+			if (dto.isValid())
+			{
+				values[i] = dto.lightEntityId;
+			}
+			else
+			{
+				values[i] = -1;
+			}
+		}
+
+		if (entity.id == k_playerEntityId)
+		{
+			D_LOG(MINI, "Lights near entity id %i, %i, %i", values[0], values[1], values[2]);
+		}
+
+
+		if (entity.id == k_playerEntityId)
+		{
+			processMainCharacterMovement();
+			continue;
+		}
 
 		// Gravity
 		if (!movementComponent->isGrounded)
